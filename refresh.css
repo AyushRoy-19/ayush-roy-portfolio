@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 .nav-links { gap: clamp(15px, 2vw, 27px); color: #555960; font-size: 10px; letter-spacing: .06em; text-transform: none; }
 .nav-links a { transition: color .2s ease; }
 .nav-links a:hover, .footer-inner a:hover { color: var(--accent); }
-.nav-links .nav-hire { padding: 10px 16px; border: 1px solid var(--ink); color: var(--ink); }
+.nav-links .nav-hire { padding: 10px 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink); }
 .nav-links .nav-hire:hover { background: var(--ink); color: white; }
 .menu-toggle { color: var(--ink); }
 
@@ -39,6 +39,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 .display { font-size: clamp(68px, 9vw, 124px); line-height: .88; letter-spacing: -.045em; }
 .display em { color: var(--accent); font-weight: 400; }
 .section-title { font-size: clamp(42px, 5.6vw, 76px); line-height: .98; letter-spacing: -.035em; }
+.section-title { font-family: var(--serif) !important; font-weight: 400 !important; text-transform: none !important; }
 .section-intro { color: var(--muted); font-size: 14px; line-height: 1.8; }
 .smallcaps { color: var(--accent); }
 .gold { color: var(--accent); }
@@ -177,6 +178,7 @@ section { padding: clamp(82px, 10vw, 140px) 0; }
 .closing-verse .ornament { color: var(--accent); font-size: 15px; }
 .closing-verse p { color: var(--ink); font: 400 clamp(20px,2.6vw,30px)/1.8 var(--serif); }
 .closing-verse strong { font-weight: 400; }
+.closing-verse .verse-line, .closing-verse strong { color: var(--ink) !important; }
 footer { padding: 24px 32px; background: var(--ink); color: #c8cbd2; font-size: 10px; letter-spacing: .02em; }
 .footer-inner a { color: #dce3ff; transition: color .2s; }
 
