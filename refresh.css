@@ -335,7 +335,5 @@ a:focus-visible,button:focus-visible,.achievement-viewport:focus-visible { outli
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .achievement-track { animation: none !important; transform: none !important; }
-  .achievement-viewport { overflow-x: auto; scroll-snap-type: x mandatory; }
-  .achievement-slide { scroll-snap-align: center; }
+  .achievement-track { animation-name: certificate-flow !important; animation-duration: var(--certificate-cycle,58.8s) !important; animation-iteration-count: infinite !important; animation-timing-function: linear !important; }
 }

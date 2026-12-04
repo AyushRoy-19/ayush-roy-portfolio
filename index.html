@@ -343,28 +343,26 @@
     const track = document.querySelector('.achievement-track');
     const slides = [...track.querySelectorAll('.achievement-slide')];
     const pauseButton = document.querySelector('#cert-pause');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reducedMotion) {
-      track.style.setProperty('--slide-width', `${viewport.clientWidth}px`);
-      track.style.animationDuration = `${slides.length * 4.2}s`;
-      slides.forEach(slide => { const clone = slide.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); clone.setAttribute('inert', ''); track.appendChild(clone); });
-      const flow = () => track.getAnimations()[0];
-      const shift = delta => { const animation = flow(); if (animation) animation.currentTime = (Number(animation.currentTime) || 0) + delta * animation.effect.getTiming().duration / (slides.length * viewport.clientWidth); };
-      viewport.addEventListener('wheel', event => { const animation = flow(); if (!animation) return; const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY; event.preventDefault(); shift(raw * (event.deltaMode === 1 ? 40 : 1) * 10); }, { passive: false });
-      let pointerX = 0, startX = 0, pointerId = null, isDragging = false, pointerHeld = false, hoverPaused = false, draggedUntil = 0;
-      const syncPlayback = () => { track.style.animationPlayState = (pauseButton.getAttribute('aria-pressed') === 'true' || pointerHeld || hoverPaused) ? 'paused' : 'running'; };
-      viewport.addEventListener('pointerdown', event => { if (!event.isPrimary) return; pointerX = startX = event.clientX; pointerId = event.pointerId; pointerHeld = true; isDragging = false; syncPlayback(); });
-      viewport.addEventListener('pointermove', event => { if (event.pointerId !== pointerId) return; const delta = event.clientX - pointerX; if (!isDragging && Math.abs(event.clientX - startX) > 5) { isDragging = true; viewport.setPointerCapture(pointerId); } if (isDragging) { shift(-delta); pointerX = event.clientX; event.preventDefault(); } }, { passive: false });
-      const endDrag = event => { if (event.pointerId !== pointerId) return; if (viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId); if (isDragging) draggedUntil = Date.now() + 400; pointerId = null; pointerHeld = false; isDragging = false; syncPlayback(); };
-      viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
-      viewport.addEventListener('click', event => { if (Date.now() < draggedUntil) { event.preventDefault(); event.stopPropagation(); } }, true);
-      pauseButton.addEventListener('click', () => { const paused = pauseButton.getAttribute('aria-pressed') !== 'true'; pauseButton.setAttribute('aria-pressed', String(paused)); pauseButton.textContent = paused ? 'Resume movement' : 'Pause movement'; syncPlayback(); });
-      viewport.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hoverPaused = true; syncPlayback(); } });
-      viewport.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { hoverPaused = false; syncPlayback(); } });
-      window.addEventListener('resize', () => track.style.setProperty('--slide-width', `${viewport.clientWidth}px`));
-    } else {
-      pauseButton.hidden = true;
-    }
+    const certificateCycle = `${slides.length * 4.2}s`;
+    track.style.setProperty('--slide-width', `${viewport.clientWidth}px`);
+    track.style.setProperty('--certificate-cycle', certificateCycle);
+    track.style.animationDuration = certificateCycle;
+    slides.forEach(slide => { const clone = slide.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); clone.setAttribute('inert', ''); track.appendChild(clone); });
+    const flow = () => track.getAnimations()[0];
+    const shift = delta => { const animation = flow(); if (animation) animation.currentTime = (Number(animation.currentTime) || 0) + delta * animation.effect.getTiming().duration / (slides.length * viewport.clientWidth); };
+    viewport.addEventListener('wheel', event => { const animation = flow(); if (!animation) return; const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY; event.preventDefault(); shift(raw * (event.deltaMode === 1 ? 40 : 1) * 10); }, { passive: false });
+    let pointerX = 0, startX = 0, pointerId = null, isDragging = false, pointerHeld = false, hoverPaused = false, draggedUntil = 0;
+    const syncPlayback = () => { track.style.animationPlayState = (pauseButton.getAttribute('aria-pressed') === 'true' || pointerHeld || hoverPaused) ? 'paused' : 'running'; };
+    viewport.addEventListener('pointerdown', event => { if (!event.isPrimary) return; pointerX = startX = event.clientX; pointerId = event.pointerId; pointerHeld = true; isDragging = false; syncPlayback(); });
+    viewport.addEventListener('pointermove', event => { if (event.pointerId !== pointerId) return; const delta = event.clientX - pointerX; if (!isDragging && Math.abs(event.clientX - startX) > 5) { isDragging = true; viewport.setPointerCapture(pointerId); } if (isDragging) { shift(-delta); pointerX = event.clientX; event.preventDefault(); } }, { passive: false });
+    const endDrag = event => { if (event.pointerId !== pointerId) return; if (viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId); if (isDragging) draggedUntil = Date.now() + 400; pointerId = null; pointerHeld = false; isDragging = false; syncPlayback(); };
+    viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('click', event => { if (Date.now() < draggedUntil) { event.preventDefault(); event.stopPropagation(); } }, true);
+    pauseButton.addEventListener('click', () => { const paused = pauseButton.getAttribute('aria-pressed') !== 'true'; pauseButton.setAttribute('aria-pressed', String(paused)); pauseButton.textContent = paused ? 'Resume movement' : 'Pause movement'; syncPlayback(); });
+    viewport.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hoverPaused = true; syncPlayback(); } });
+    viewport.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { hoverPaused = false; syncPlayback(); } });
+    window.addEventListener('blur', () => { pointerId = null; pointerHeld = false; isDragging = false; hoverPaused = false; syncPlayback(); });
+    window.addEventListener('resize', () => track.style.setProperty('--slide-width', `${viewport.clientWidth}px`));
 
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>
