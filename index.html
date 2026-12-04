@@ -301,11 +301,87 @@
       try { localStorage.setItem('ayush-theme', dark ? 'dark' : 'light'); } catch {}
     };
     try { if (localStorage.getItem('ayush-theme') === 'dark') applyTheme(true); } catch {}
+    const cord = themeButton.querySelector('.pull-cord');
+    const reduceCordMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cordDrag = null;
+    let cordFrame = 0;
+    let ignoreCordClickUntil = 0;
+    let hoverAngle = 0;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const setCordPose = (angle, pull = 0) => {
+      cord.style.transform = `rotate(${angle}deg)`;
+      themeButton.style.setProperty('--cord-pull', `${pull}px`);
+    };
+    const animateCordHome = (angle, pull = 0) => {
+      cancelAnimationFrame(cordFrame);
+      if (reduceCordMotion) { setCordPose(0); return; }
+      const start = performance.now();
+      const duration = 1050;
+      const swing = now => {
+        const progress = Math.min(1, (now - start) / duration);
+        const decay = Math.exp(-5.2 * progress);
+        const wave = Math.cos(progress * Math.PI * 5);
+        const stretch = pull * decay * (1 - .14 * Math.sin(progress * Math.PI * 8));
+        setCordPose(angle * decay * wave, stretch);
+        if (progress < 1) cordFrame = requestAnimationFrame(swing);
+        else { setCordPose(0); cordFrame = 0; }
+      };
+      cordFrame = requestAnimationFrame(swing);
+    };
+    const toggleTheme = () => applyTheme(!document.body.classList.contains('dark-theme'));
+
+    themeButton.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      cancelAnimationFrame(cordFrame);
+      cordFrame = 0;
+      hoverAngle = 0;
+      cordDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+      themeButton.classList.add('is-dragging');
+      try { themeButton.setPointerCapture(event.pointerId); } catch {}
+    });
+    themeButton.addEventListener('pointermove', event => {
+      if (!cordDrag) {
+        if (event.pointerType === 'mouse') {
+          const bounds = themeButton.getBoundingClientRect();
+          hoverAngle = clamp((event.clientX - (bounds.left + bounds.width / 2)) * .22, -5, 5);
+          setCordPose(hoverAngle);
+        }
+        return;
+      }
+      if (event.pointerId !== cordDrag.id) return;
+      const dx = clamp(event.clientX - cordDrag.x, -78, 78);
+      const dy = clamp(event.clientY - cordDrag.y, -18, 126);
+      cordDrag.dx = dx;
+      cordDrag.dy = dy;
+      cordDrag.moved ||= Math.hypot(dx, dy) > 4;
+      const angle = clamp(Math.atan2(dx, 148 + Math.max(0, dy)) * 180 / Math.PI, -34, 34);
+      setCordPose(angle, Math.max(0, dy));
+      if (cordDrag.moved) event.preventDefault();
+    });
+    const releaseCord = (event, cancelled = false) => {
+      if (!cordDrag || event.pointerId !== cordDrag.id) return;
+      const drag = cordDrag;
+      cordDrag = null;
+      themeButton.classList.remove('is-dragging');
+      try { if (themeButton.hasPointerCapture(event.pointerId)) themeButton.releasePointerCapture(event.pointerId); } catch {}
+      if (drag.moved) {
+        ignoreCordClickUntil = performance.now() + 300;
+        const angle = clamp(Math.atan2(drag.dx, 148 + Math.max(0, drag.dy)) * 180 / Math.PI, -34, 34);
+        animateCordHome(angle, Math.max(0, drag.dy));
+        if (!cancelled && drag.dy > 24) window.setTimeout(toggleTheme, reduceCordMotion ? 0 : 120);
+      } else if (cancelled) {
+        animateCordHome(hoverAngle);
+      }
+    };
+    themeButton.addEventListener('pointerup', event => releaseCord(event));
+    themeButton.addEventListener('pointercancel', event => releaseCord(event, true));
+    themeButton.addEventListener('pointerleave', () => {
+      if (!cordDrag) animateCordHome(hoverAngle);
+    });
     themeButton.addEventListener('click', () => {
-      themeButton.classList.add('is-pulled');
-      window.setTimeout(() => themeButton.classList.remove('is-pulled'), 380);
-      const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 125;
-      window.setTimeout(() => applyTheme(!document.body.classList.contains('dark-theme')), delay);
+      if (performance.now() < ignoreCordClickUntil) return;
+      animateCordHome(7, 15);
+      window.setTimeout(toggleTheme, reduceCordMotion ? 0 : 120);
     });
 
     const timeFormatter = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
