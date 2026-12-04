@@ -311,24 +311,25 @@
     let cordReturning = false;
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const setCordPose = (x, pull = 0) => {
-      cordX = clamp(x, -112, 112);
+      cordX = clamp(x, -78, 78);
       cordPull = clamp(pull, 0, 126);
       const d = `M 21 0 C ${21 + cordX * .13 - 1.8} 48, ${21 + cordX * .28 + 1.5} 88, ${21 + cordX * .42} 118 C ${21 + cordX * .62 - 2.2} 151, ${21 + cordX * .86 + 1.7} 187, ${21 + cordX} 215`;
       cordPaths.forEach(path => path.setAttribute('d', d));
       themeButton.style.setProperty('--cord-pull', `${cordPull}px`);
       themeButton.style.setProperty('--weight-x', `${cordX}px`);
+      themeButton.style.setProperty('--cord-angle', `${clamp(Math.atan2(cordX, 215 + cordPull) * 180 / Math.PI, -19, 19)}deg`);
     };
     const animateCordHome = (x, pull = 0) => {
       cancelAnimationFrame(cordFrame);
       if (reduceCordMotion) { cordReturning = false; setCordPose(0); return; }
       cordReturning = true;
       const start = performance.now();
-      const duration = 1900;
+      const duration = 1550;
       const swing = now => {
         const progress = Math.min(1, (now - start) / duration);
-        const decay = Math.exp(-2.7 * progress);
-        const wave = Math.cos(progress * Math.PI * 7);
-        const stretch = pull * decay * (1 - .22 * Math.sin(progress * Math.PI * 8));
+        const decay = Math.exp(-3.4 * progress);
+        const wave = Math.cos(progress * Math.PI * 4);
+        const stretch = pull * decay * (1 + .08 * Math.sin(progress * Math.PI * 4));
         setCordPose(x * decay * wave, stretch);
         if (progress < 1) cordFrame = requestAnimationFrame(swing);
         else { setCordPose(0); cordFrame = 0; cordReturning = false; }
@@ -346,11 +347,11 @@
       const lineX = anchorX + cordX * fraction;
       const lineY = clamp(event.clientY, bounds.top, weightY);
       const distance = Math.hypot(event.clientX - lineX, event.clientY - lineY);
-      if (distance < 210) {
+      if (distance < 96) {
         if (cordReturning) { cancelAnimationFrame(cordFrame); cordFrame = 0; cordReturning = false; }
         pointerNearCord = true;
-        const x = clamp(cordX + (event.clientX - lineX) * 1.18, -112, 112);
-        const pull = clamp(cordPull + (event.clientY - weightY) * .52, 0, 78);
+        const x = clamp((event.clientX - anchorX) / Math.max(fraction, .35), -78, 78);
+        const pull = clamp(event.clientY - (bounds.bottom - 15), 0, 72);
         setCordPose(x, pull);
       } else if (pointerNearCord) {
         pointerNearCord = false;
@@ -370,8 +371,8 @@
     });
     themeButton.addEventListener('pointermove', event => {
       if (!cordDrag || event.pointerId !== cordDrag.id) return;
-      const dx = clamp(cordDrag.baseX + event.clientX - cordDrag.x, -112, 112);
-      const dy = clamp(event.clientY - cordDrag.y, -30, 176);
+      const dx = clamp(cordDrag.baseX + event.clientX - cordDrag.x, -78, 78);
+      const dy = clamp(event.clientY - cordDrag.y, -24, 145);
       cordDrag.dx = dx;
       cordDrag.dy = dy;
       cordDrag.moved ||= Math.hypot(event.clientX - cordDrag.x, event.clientY - cordDrag.y) > 4;
