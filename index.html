@@ -73,19 +73,54 @@
           <div><p class="eyebrow">01 / What I’m exploring</p><h2 id="explore-title">A curious mind<br><em>in motion.</em></h2></div>
           <p class="section-summary">Learning stretches across code, campus life, and the stories we tell. These are the threads I’m following right now.</p>
         </div>
-        <div class="explore-grid">
-          <div class="explore-tabs" role="tablist" aria-label="Areas of interest">
-            <button class="explore-tab active" id="tab-aiml" type="button" role="tab" aria-selected="true" aria-controls="interest-panel" data-interest="aiml"><span>01</span> Artificial intelligence <b aria-hidden="true">↗</b></button>
-            <button class="explore-tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="interest-panel" data-interest="code"><span>02</span> Programming <b aria-hidden="true">↗</b></button>
-            <button class="explore-tab" id="tab-video" type="button" role="tab" aria-selected="false" aria-controls="interest-panel" data-interest="video"><span>03</span> Videography <b aria-hidden="true">↗</b></button>
-            <button class="explore-tab" id="tab-leadership" type="button" role="tab" aria-selected="false" aria-controls="interest-panel" data-interest="leadership"><span>04</span> Leadership <b aria-hidden="true">↗</b></button>
-          </div>
-          <article class="interest-panel" id="interest-panel" role="tabpanel" aria-labelledby="tab-aiml" tabindex="0">
-            <span class="panel-label" id="interest-label">THE QUESTIONS I FOLLOW</span>
-            <h3 id="interest-heading">Artificial intelligence<br>and machine learning</h3>
-            <p id="interest-copy">My B.Tech specialization at RCCIIT. I’m building a foundation in intelligent systems and looking for practical ways to apply what I learn.</p>
-            <span class="panel-foot" id="interest-foot">CURRENT FOCUS · AI/ML</span>
-            <span class="panel-glyph" aria-hidden="true">A<span>I</span></span>
+        <div class="door-gallery" aria-label="Open a door to explore an area I’m learning about">
+          <article class="door-card is-open">
+            <div class="door-room">
+              <span class="door-room-kicker">THE QUESTIONS I FOLLOW</span><span class="door-room-mark" aria-hidden="true">AI</span>
+              <h3>Artificial intelligence<br>and machine learning</h3>
+              <p>My B.Tech specialization at RCCIIT. I’m building a foundation in intelligent systems and looking for practical ways to apply what I learn.</p>
+              <span class="door-room-foot">CURRENT FOCUS · AI/ML</span>
+            </div>
+            <button class="door-toggle" type="button" aria-expanded="true" aria-label="Close the Artificial Intelligence door">
+              <span class="door-face"><span class="door-number">01 <i>—</i> 04</span><span class="door-emblem">AI</span><span class="door-title">Artificial<br>intelligence</span><span class="door-instruction">STEP INSIDE <b aria-hidden="true">↗</b></span><i class="door-knob" aria-hidden="true"></i></span>
+            </button>
+            <button class="door-close" type="button" aria-label="Close the Artificial Intelligence door">Close door <span aria-hidden="true">×</span></button>
+          </article>
+          <article class="door-card">
+            <div class="door-room">
+              <span class="door-room-kicker">TOOLS I’M PRACTISING</span><span class="door-room-mark" aria-hidden="true">{ }</span>
+              <h3>Programming, one concept at a time</h3>
+              <p>I work with C, HTML, and CSS, and I’m learning Python and Java as I build my computer science fundamentals.</p>
+              <span class="door-room-foot">C · HTML · CSS · PYTHON · JAVA</span>
+            </div>
+            <button class="door-toggle" type="button" aria-expanded="false" aria-label="Open the Programming door">
+              <span class="door-face"><span class="door-number">02 <i>—</i> 04</span><span class="door-emblem">{ }</span><span class="door-title">Programming</span><span class="door-instruction">STEP INSIDE <b aria-hidden="true">↗</b></span><i class="door-knob" aria-hidden="true"></i></span>
+            </button>
+            <button class="door-close" type="button" aria-label="Close the Programming door">Close door <span aria-hidden="true">×</span></button>
+          </article>
+          <article class="door-card">
+            <div class="door-room">
+              <span class="door-room-kicker">BEHIND THE CAMERA</span><span class="door-room-mark" aria-hidden="true">REC</span>
+              <h3>Finding a story in every frame</h3>
+              <p>As a Videography Subcore member at RCC Talkies, I contribute to visual storytelling with the campus community.</p>
+              <span class="door-room-foot">RCC TALKIES · VIDEO</span>
+            </div>
+            <button class="door-toggle" type="button" aria-expanded="false" aria-label="Open the Videography door">
+              <span class="door-face"><span class="door-number">03 <i>—</i> 04</span><span class="door-emblem">REC</span><span class="door-title">Videography</span><span class="door-instruction">STEP INSIDE <b aria-hidden="true">↗</b></span><i class="door-knob" aria-hidden="true"></i></span>
+            </button>
+            <button class="door-close" type="button" aria-label="Close the Videography door">Close door <span aria-hidden="true">×</span></button>
+          </article>
+          <article class="door-card">
+            <div class="door-room">
+              <span class="door-room-kicker">LEARNING WITH PEOPLE</span><span class="door-room-mark" aria-hidden="true">04</span>
+              <h3>Organising, listening, making room to grow</h3>
+              <p>My roles at GDG on Campus and RCCTechz let me learn about management, teamwork, and technical communities.</p>
+              <span class="door-room-foot">GDG ON CAMPUS · RCCTECHZ</span>
+            </div>
+            <button class="door-toggle" type="button" aria-expanded="false" aria-label="Open the Leadership door">
+              <span class="door-face"><span class="door-number">04 <i>—</i> 04</span><span class="door-emblem">04</span><span class="door-title">Leadership</span><span class="door-instruction">STEP INSIDE <b aria-hidden="true">↗</b></span><i class="door-knob" aria-hidden="true"></i></span>
+            </button>
+            <button class="door-close" type="button" aria-label="Close the Leadership door">Close door <span aria-hidden="true">×</span></button>
           </article>
         </div>
       </div>
@@ -232,22 +267,18 @@
     document.querySelector('.focus-wrap').addEventListener('focusout', startFocus);
     startFocus();
 
-    const interests = {
-      aiml: ['THE QUESTIONS I FOLLOW', 'Artificial intelligence<br>and machine learning', 'My B.Tech specialization at RCCIIT. I’m building a foundation in intelligent systems and looking for practical ways to apply what I learn.', 'CURRENT FOCUS · AI/ML'],
-      code: ['TOOLS I’M PRACTISING', 'Programming, one<br>concept at a time', 'I work with C, HTML, and CSS, and I’m learning Python and Java as I build my computer science fundamentals.', 'C · HTML · CSS · PYTHON · JAVA'],
-      video: ['BEHIND THE CAMERA', 'Finding a story<br>in every frame', 'As a Videography Subcore member at RCC Talkies, I contribute to visual storytelling with the campus community.', 'RCC TALKIES · VIDEO'],
-      leadership: ['LEARNING WITH PEOPLE', 'Organising, listening,<br>making room to grow', 'My roles at GDG on Campus and RCCTechz let me learn about management, teamwork, and technical communities.', 'GDG ON CAMPUS · RCCTECHZ']
-    };
-    document.querySelectorAll('.explore-tab').forEach(tab => tab.addEventListener('click', () => {
-      const item = interests[tab.dataset.interest];
-      document.querySelectorAll('.explore-tab').forEach(other => { const active = other === tab; other.classList.toggle('active', active); other.setAttribute('aria-selected', String(active)); });
-      const panel = document.querySelector('#interest-panel');
-      panel.setAttribute('aria-labelledby', tab.id);
-      document.querySelector('#interest-label').textContent = item[0];
-      document.querySelector('#interest-heading').innerHTML = item[1];
-      document.querySelector('#interest-copy').textContent = item[2];
-      document.querySelector('#interest-foot').textContent = item[3];
-    }));
+    document.querySelectorAll('.door-card').forEach(card => {
+      const door = card.querySelector('.door-toggle');
+      const close = card.querySelector('.door-close');
+      const title = card.querySelector('.door-title').textContent.replace(/\s+/g, ' ').trim();
+      const setOpen = open => {
+        card.classList.toggle('is-open', open);
+        door.setAttribute('aria-expanded', String(open));
+        door.setAttribute('aria-label', `${open ? 'Close' : 'Open'} the ${title} door`);
+      };
+      door.addEventListener('click', () => setOpen(door.getAttribute('aria-expanded') !== 'true'));
+      close.addEventListener('click', () => setOpen(false));
+    });
 
     const storyEntries = [...document.querySelectorAll('.story-entry')];
     const storyObserver = new IntersectionObserver(entries => entries.forEach(entry => {
