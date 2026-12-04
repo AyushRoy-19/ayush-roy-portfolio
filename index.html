@@ -122,8 +122,8 @@
 
     <section class="achievements section-pad" id="achievements" aria-labelledby="achievements-title">
       <div class="section-shell">
-        <div class="section-intro-row achievements-heading"><div><p class="eyebrow">04 / Certificates</p><h2 id="achievements-title">A few moments<br><em>worth keeping.</em></h2></div><p class="section-summary">Scroll or drag to browse. Select a certificate to see it at full size.</p></div>
-        <div class="certificate-tools"><button type="button" class="cert-control" id="cert-pause" aria-pressed="false">Pause movement</button><span>01 — 09</span></div>
+        <div class="section-intro-row achievements-heading"><div><p class="eyebrow">04 / Certificates</p><h2 id="achievements-title">A few moments<br><em>worth keeping.</em></h2></div><p class="section-summary">They move continuously; hover or pause to stop. Swipe, scroll, or drag to browse, and select any certificate to open its PDF.</p></div>
+        <div class="certificate-tools"><button type="button" class="cert-control" id="cert-pause" aria-pressed="false">Pause movement</button><span>01 — 13</span></div>
         <div class="achievement-viewport" tabindex="0" aria-label="Certificate gallery; scroll sideways or drag to browse"><div class="achievement-track">
           <a class="achievement-slide" href="achievements/sof-national-science-olympiad-2022.png" aria-label="SOF National Science Olympiad certificate, December 2022, school rank 2 and Gold Medal of Excellence" target="_blank" rel="noopener noreferrer"><img src="achievements/sof-national-science-olympiad-2022.png" alt="SOF National Science Olympiad certificate with school rank 2 and Gold Medal of Excellence" loading="lazy"></a>
           <a class="achievement-slide" href="achievements/gitlinked-2025.png" aria-label="GitLinked Git and GitHub workshop certificate, October 2025" target="_blank" rel="noopener noreferrer"><img src="achievements/gitlinked-2025.png" alt="GitLinked workshop participation certificate" loading="lazy"></a>
@@ -134,6 +134,10 @@
           <a class="achievement-slide" href="achievements/techtix-2026-fandom-quiz.png" aria-label="TechTrix 2026 Fandom Quiz certificate" target="_blank" rel="noopener noreferrer"><img src="achievements/techtix-2026-fandom-quiz.png" alt="TechTrix 2026 Fandom Quiz certificate of appreciation" loading="lazy"></a>
           <a class="achievement-slide" href="achievements/techtix-2026-treasure-hunt-murder-mystery.png" aria-label="TechTrix 2026 Treasure Hunt certificate" target="_blank" rel="noopener noreferrer"><img src="achievements/techtix-2026-treasure-hunt-murder-mystery.png" alt="TechTrix 2026 Treasure Hunt Murder Mystery certificate of appreciation" loading="lazy"></a>
           <a class="achievement-slide" href="achievements/quiet-power-quiz.png" aria-label="The Quiet Power Quiz certificate, 2026" target="_blank" rel="noopener noreferrer"><img src="achievements/quiet-power-quiz.png" alt="The Quiet Power Quiz certificate of participation" loading="lazy"></a>
+          <a class="achievement-slide" href="achievements/dkms-stem-cell-donor-registration-drive-2026.pdf" aria-label="DKMS Foundation India volunteer service certificate for the Stem Cell Donor Registration Drive, September 3, 2026" target="_blank" rel="noopener noreferrer"><img src="achievements/dkms-stem-cell-donor-registration-drive-2026.jpg" alt="DKMS Foundation India certificate of volunteer service for its Stem Cell Donor Registration Drive, dated September 3, 2026" loading="lazy"></a>
+          <a class="achievement-slide" href="achievements/ai-tools-claude-workshop-2026.pdf" aria-label="be10x AI Tools and Claude Workshop certificate, November 22, 2026" target="_blank" rel="noopener noreferrer"><img src="achievements/ai-tools-claude-workshop-2026.jpg" alt="Certificate of completion for the be10x AI Tools and Claude Workshop, issued November 22, 2026" loading="lazy"></a>
+          <a class="achievement-slide" href="achievements/kali-linux-ethical-hacking-masterclass-2026.pdf" aria-label="WSCube Tech Kali Linux Ethical Hacking Masterclass certificate, November 27, 2026" target="_blank" rel="noopener noreferrer"><img src="achievements/kali-linux-ethical-hacking-masterclass-2026.jpg" alt="WSCube Tech certificate of participation in its Kali Linux Ethical Hacking Masterclass, dated November 27, 2026" loading="lazy"></a>
+          <a class="achievement-slide" href="achievements/google-ai-series-masterclass-2026.pdf" aria-label="Google AI Series Masterclass certificate from upEducators, December 3, 2026" target="_blank" rel="noopener noreferrer"><img src="achievements/google-ai-series-masterclass-2026.jpg" alt="upEducators certificate of participation in the Google AI Series Masterclass, dated December 3, 2026" loading="lazy"></a>
         </div></div>
       </div>
     </section>
@@ -346,15 +350,16 @@
       const flow = () => track.getAnimations()[0];
       const shift = delta => { const animation = flow(); if (animation) animation.currentTime = (Number(animation.currentTime) || 0) + delta * animation.effect.getTiming().duration / (slides.length * viewport.clientWidth); };
       viewport.addEventListener('wheel', event => { const animation = flow(); if (!animation) return; const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY; event.preventDefault(); shift(raw * (event.deltaMode === 1 ? 40 : 1) * 10); }, { passive: false });
-      let pointerX = 0, startX = 0, pointerId = null, isDragging = false, draggedUntil = 0;
-      viewport.addEventListener('pointerdown', event => { if (!event.isPrimary) return; pointerX = startX = event.clientX; pointerId = event.pointerId; isDragging = false; });
+      let pointerX = 0, startX = 0, pointerId = null, isDragging = false, pointerHeld = false, hoverPaused = false, draggedUntil = 0;
+      const syncPlayback = () => { track.style.animationPlayState = (pauseButton.getAttribute('aria-pressed') === 'true' || pointerHeld || hoverPaused) ? 'paused' : 'running'; };
+      viewport.addEventListener('pointerdown', event => { if (!event.isPrimary) return; pointerX = startX = event.clientX; pointerId = event.pointerId; pointerHeld = true; isDragging = false; syncPlayback(); });
       viewport.addEventListener('pointermove', event => { if (event.pointerId !== pointerId) return; const delta = event.clientX - pointerX; if (!isDragging && Math.abs(event.clientX - startX) > 5) { isDragging = true; viewport.setPointerCapture(pointerId); } if (isDragging) { shift(-delta); pointerX = event.clientX; event.preventDefault(); } }, { passive: false });
-      const endDrag = event => { if (event.pointerId !== pointerId) return; if (viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId); if (isDragging) draggedUntil = Date.now() + 400; pointerId = null; isDragging = false; };
+      const endDrag = event => { if (event.pointerId !== pointerId) return; if (viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId); if (isDragging) draggedUntil = Date.now() + 400; pointerId = null; pointerHeld = false; isDragging = false; syncPlayback(); };
       viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
       viewport.addEventListener('click', event => { if (Date.now() < draggedUntil) { event.preventDefault(); event.stopPropagation(); } }, true);
-      pauseButton.addEventListener('click', () => { const paused = pauseButton.getAttribute('aria-pressed') !== 'true'; pauseButton.setAttribute('aria-pressed', String(paused)); pauseButton.textContent = paused ? 'Resume movement' : 'Pause movement'; track.style.animationPlayState = paused ? 'paused' : 'running'; });
-      viewport.addEventListener('mouseenter', () => { if (pauseButton.getAttribute('aria-pressed') !== 'true') track.style.animationPlayState = 'paused'; });
-      viewport.addEventListener('mouseleave', () => { if (pauseButton.getAttribute('aria-pressed') !== 'true') track.style.animationPlayState = 'running'; });
+      pauseButton.addEventListener('click', () => { const paused = pauseButton.getAttribute('aria-pressed') !== 'true'; pauseButton.setAttribute('aria-pressed', String(paused)); pauseButton.textContent = paused ? 'Resume movement' : 'Pause movement'; syncPlayback(); });
+      viewport.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hoverPaused = true; syncPlayback(); } });
+      viewport.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { hoverPaused = false; syncPlayback(); } });
       window.addEventListener('resize', () => track.style.setProperty('--slide-width', `${viewport.clientWidth}px`));
     } else {
       pauseButton.hidden = true;
