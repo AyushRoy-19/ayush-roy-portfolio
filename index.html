@@ -119,7 +119,7 @@
           <p class="eyebrow">03 / My story</p>
           <h2 id="story-title">The path<br><em>so far.</em></h2>
           <div class="story-date"><span id="story-year">2026</span><small id="story-range">NOW · CAMPUS LIFE</small></div>
-          <div class="story-counter"><span id="story-count">01 / 06</span><span class="story-meter"><i id="story-meter-fill"></i></span></div>
+    <div class="story-counter"><span id="story-count">01 / 05</span><span class="story-meter"><i id="story-meter-fill"></i></span></div>
         </aside>
         <div class="story-list" id="story-list">
           <article class="story-entry is-current" data-year="2026" data-range="NOW · CAMPUS LIFE">
@@ -184,8 +184,10 @@
   <script>
     const loader = document.querySelector('#page-loader');
     const started = performance.now();
-    const finishLoading = () => setTimeout(() => loader.classList.add('is-done'), Math.max(0, 1800 - (performance.now() - started)));
+    let loadingFinished = false;
+    const finishLoading = () => { if (loadingFinished) return; loadingFinished = true; setTimeout(() => loader.classList.add('is-done'), Math.max(0, 1800 - (performance.now() - started))); };
     if (document.readyState === 'complete') finishLoading(); else window.addEventListener('load', finishLoading, { once: true });
+    window.setTimeout(finishLoading, 2400);
 
     const menuButton = document.querySelector('.menu-toggle');
     const nav = document.querySelector('.primary-nav');
