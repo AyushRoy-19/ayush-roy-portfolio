@@ -266,13 +266,16 @@ a:focus-visible,button:focus-visible,.achievement-viewport:focus-visible { outli
   .project-number { grid-column: 2; grid-row: 1; }
   .skills-line { grid-template-columns: 1fr; gap: 7px; font-size: 12px; line-height: 1.7; }
   .skills-line>span { font-size: 9px; }
-  .story-layout { grid-template-columns: 1fr; gap: 28px; }
-  .story-marker { position: static; min-height: auto; }
-  .story-marker h2 { margin-bottom: 23px; font-size: clamp(44px,9vw,62px); }
-  .story-date span { font-size: clamp(76px,22vw,130px); }
-  .story-date small { margin-top: 10px; font-size: 10px; }
-  .story-counter { margin-top: 15px; font-size: 9px; }
-  .story-list { margin-left: 5px; }
+  .story-layout { display: block; }
+  .story-marker { position: sticky; top: 64px; z-index: 20; min-height: auto; padding: 10px 0 12px; border-bottom: 1px solid #cbc8c1; background: #e8e5df; }
+  .dark-theme .story-marker { border-color: #46484d; background: #171a20; }
+  .story-marker .eyebrow { margin-bottom: 6px; }
+  .story-marker h2 { margin-bottom: 10px; font-size: clamp(36px,8vw,48px); line-height: 1; }
+  .story-date { flex-direction: row; align-items: baseline; gap: 12px; }
+  .story-date span { font-size: clamp(52px,14vw,72px); line-height: .84; }
+  .story-date small { margin-top: 0; font-size: 9px; }
+  .story-counter { margin-top: 8px; font-size: 9px; }
+  .story-list { margin: 24px 0 0 5px; }
   .story-entry { padding-bottom: 36px; }
   .story-date-small { font-size: 10px; }
   .story-entry h3 { font-size: clamp(24px,6vw,31px); }
