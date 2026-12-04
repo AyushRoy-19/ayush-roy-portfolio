@@ -34,7 +34,7 @@
       <span class="local-time"><span class="time-label">Kolkata</span><b id="local-clock">--:--</b><span class="time-date" id="local-date">--</span></span>
     </div>
   </header>
-  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><svg class="cord-thread" viewBox="0 0 42 215" preserveAspectRatio="none"><path class="cord-shadow" data-cord-path></path><path class="cord-yarn" data-cord-path></path><path class="cord-fiber" data-cord-path></path></svg><i class="cord-weight"></i></span><span class="sr-only">Toggle dark and light themes</span></button>
+  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><svg class="cord-thread" viewBox="0 0 42 215" preserveAspectRatio="none"><path class="cord-shadow" data-cord-path></path><path class="cord-yarn" data-cord-path></path><path class="cord-fiber" data-cord-path></path></svg><i class="cord-weight"></i></span><span class="cord-grab-area" aria-hidden="true"></span><span class="sr-only">Toggle dark and light themes</span></button>
 
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -313,7 +313,7 @@
     let cordReturning = false;
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const setCordPose = (x, pull = 0) => {
-      cordX = clamp(x, -70, 70);
+      cordX = clamp(x, -112, 112);
       cordPull = clamp(pull, 0, 126);
       const d = `M 21 0 C ${21 + cordX * .13 - 1.8} 48, ${21 + cordX * .28 + 1.5} 88, ${21 + cordX * .42} 118 C ${21 + cordX * .62 - 2.2} 151, ${21 + cordX * .86 + 1.7} 187, ${21 + cordX} 215`;
       cordPaths.forEach(path => path.setAttribute('d', d));
@@ -325,12 +325,12 @@
       if (reduceCordMotion) { cordReturning = false; setCordPose(0); return; }
       cordReturning = true;
       const start = performance.now();
-      const duration = 1050;
+      const duration = 1900;
       const swing = now => {
         const progress = Math.min(1, (now - start) / duration);
-        const decay = Math.exp(-5.2 * progress);
-        const wave = Math.cos(progress * Math.PI * 5);
-        const stretch = pull * decay * (1 - .14 * Math.sin(progress * Math.PI * 8));
+        const decay = Math.exp(-2.7 * progress);
+        const wave = Math.cos(progress * Math.PI * 7);
+        const stretch = pull * decay * (1 - .22 * Math.sin(progress * Math.PI * 8));
         setCordPose(x * decay * wave, stretch);
         if (progress < 1) cordFrame = requestAnimationFrame(swing);
         else { setCordPose(0); cordFrame = 0; cordReturning = false; }
@@ -342,17 +342,17 @@
     window.addEventListener('pointermove', event => {
       if (cordDrag || event.pointerType !== 'mouse') return;
       const bounds = themeButton.getBoundingClientRect();
-      const anchorX = bounds.left + bounds.width / 2;
+      const anchorX = bounds.right - 21;
       const weightY = bounds.bottom - 15 + cordPull;
       const fraction = clamp((event.clientY - bounds.top) / Math.max(1, weightY - bounds.top), 0, 1);
       const lineX = anchorX + cordX * fraction;
       const lineY = clamp(event.clientY, bounds.top, weightY);
       const distance = Math.hypot(event.clientX - lineX, event.clientY - lineY);
-      if (distance < 118) {
+      if (distance < 210) {
         if (cordReturning) { cancelAnimationFrame(cordFrame); cordFrame = 0; cordReturning = false; }
         pointerNearCord = true;
-        const x = clamp(cordX + (event.clientX - lineX) * .9, -24, 24);
-        const pull = clamp(cordPull + (event.clientY - weightY) * .32, 0, 32);
+        const x = clamp(cordX + (event.clientX - lineX) * 1.18, -112, 112);
+        const pull = clamp(cordPull + (event.clientY - weightY) * .52, 0, 78);
         setCordPose(x, pull);
       } else if (pointerNearCord) {
         pointerNearCord = false;
@@ -372,8 +372,8 @@
     });
     themeButton.addEventListener('pointermove', event => {
       if (!cordDrag || event.pointerId !== cordDrag.id) return;
-      const dx = clamp(cordDrag.baseX + event.clientX - cordDrag.x, -70, 70);
-      const dy = clamp(event.clientY - cordDrag.y, -18, 126);
+      const dx = clamp(cordDrag.baseX + event.clientX - cordDrag.x, -112, 112);
+      const dy = clamp(event.clientY - cordDrag.y, -30, 176);
       cordDrag.dx = dx;
       cordDrag.dy = dy;
       cordDrag.moved ||= Math.hypot(event.clientX - cordDrag.x, event.clientY - cordDrag.y) > 4;
