@@ -34,7 +34,7 @@
       <span class="local-time"><span class="time-label">Kolkata</span><b id="local-clock">--:--</b><span class="time-date" id="local-date">--</span></span>
     </div>
   </header>
-  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><i class="cord-thread"></i><i class="cord-weight"></i></span><span class="sr-only">Toggle dark and light themes</span></button>
+  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><svg class="cord-thread" viewBox="0 0 42 215" preserveAspectRatio="none"><path class="cord-shadow" data-cord-path></path><path class="cord-yarn" data-cord-path></path><path class="cord-fiber" data-cord-path></path></svg><i class="cord-weight"></i></span><span class="sr-only">Toggle dark and light themes</span></button>
 
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -302,19 +302,28 @@
     };
     try { if (localStorage.getItem('ayush-theme') === 'dark') applyTheme(true); } catch {}
     const cord = themeButton.querySelector('.pull-cord');
+    const cordPaths = [...cord.querySelectorAll('[data-cord-path]')];
     const reduceCordMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cordDrag = null;
     let cordFrame = 0;
     let ignoreCordClickUntil = 0;
-    let hoverAngle = 0;
+    let cordX = 0;
+    let cordPull = 0;
+    let pointerNearCord = false;
+    let cordReturning = false;
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    const setCordPose = (angle, pull = 0) => {
-      cord.style.transform = `rotate(${angle}deg)`;
-      themeButton.style.setProperty('--cord-pull', `${pull}px`);
+    const setCordPose = (x, pull = 0) => {
+      cordX = clamp(x, -70, 70);
+      cordPull = clamp(pull, 0, 126);
+      const d = `M 21 0 C ${21 + cordX * .13 - 1.8} 48, ${21 + cordX * .28 + 1.5} 88, ${21 + cordX * .42} 118 C ${21 + cordX * .62 - 2.2} 151, ${21 + cordX * .86 + 1.7} 187, ${21 + cordX} 215`;
+      cordPaths.forEach(path => path.setAttribute('d', d));
+      themeButton.style.setProperty('--cord-pull', `${cordPull}px`);
+      themeButton.style.setProperty('--weight-x', `${cordX}px`);
     };
-    const animateCordHome = (angle, pull = 0) => {
+    const animateCordHome = (x, pull = 0) => {
       cancelAnimationFrame(cordFrame);
-      if (reduceCordMotion) { setCordPose(0); return; }
+      if (reduceCordMotion) { cordReturning = false; setCordPose(0); return; }
+      cordReturning = true;
       const start = performance.now();
       const duration = 1050;
       const swing = now => {
@@ -322,40 +331,53 @@
         const decay = Math.exp(-5.2 * progress);
         const wave = Math.cos(progress * Math.PI * 5);
         const stretch = pull * decay * (1 - .14 * Math.sin(progress * Math.PI * 8));
-        setCordPose(angle * decay * wave, stretch);
+        setCordPose(x * decay * wave, stretch);
         if (progress < 1) cordFrame = requestAnimationFrame(swing);
-        else { setCordPose(0); cordFrame = 0; }
+        else { setCordPose(0); cordFrame = 0; cordReturning = false; }
       };
       cordFrame = requestAnimationFrame(swing);
     };
     const toggleTheme = () => applyTheme(!document.body.classList.contains('dark-theme'));
 
+    window.addEventListener('pointermove', event => {
+      if (cordDrag || event.pointerType !== 'mouse') return;
+      const bounds = themeButton.getBoundingClientRect();
+      const anchorX = bounds.left + bounds.width / 2;
+      const weightY = bounds.bottom - 15 + cordPull;
+      const fraction = clamp((event.clientY - bounds.top) / Math.max(1, weightY - bounds.top), 0, 1);
+      const lineX = anchorX + cordX * fraction;
+      const lineY = clamp(event.clientY, bounds.top, weightY);
+      const distance = Math.hypot(event.clientX - lineX, event.clientY - lineY);
+      if (distance < 118) {
+        if (cordReturning) { cancelAnimationFrame(cordFrame); cordFrame = 0; cordReturning = false; }
+        pointerNearCord = true;
+        const x = clamp(cordX + (event.clientX - lineX) * .9, -24, 24);
+        const pull = clamp(cordPull + (event.clientY - weightY) * .32, 0, 32);
+        setCordPose(x, pull);
+      } else if (pointerNearCord) {
+        pointerNearCord = false;
+        animateCordHome(cordX, cordPull);
+      }
+    }, { passive: true });
+
     themeButton.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       cancelAnimationFrame(cordFrame);
       cordFrame = 0;
-      hoverAngle = 0;
-      cordDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+      cordReturning = false;
+      pointerNearCord = false;
+      cordDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, baseX: cordX, basePull: cordPull, dx: cordX, dy: 0, moved: false };
       themeButton.classList.add('is-dragging');
       try { themeButton.setPointerCapture(event.pointerId); } catch {}
     });
     themeButton.addEventListener('pointermove', event => {
-      if (!cordDrag) {
-        if (event.pointerType === 'mouse') {
-          const bounds = themeButton.getBoundingClientRect();
-          hoverAngle = clamp((event.clientX - (bounds.left + bounds.width / 2)) * .22, -5, 5);
-          setCordPose(hoverAngle);
-        }
-        return;
-      }
-      if (event.pointerId !== cordDrag.id) return;
-      const dx = clamp(event.clientX - cordDrag.x, -78, 78);
+      if (!cordDrag || event.pointerId !== cordDrag.id) return;
+      const dx = clamp(cordDrag.baseX + event.clientX - cordDrag.x, -70, 70);
       const dy = clamp(event.clientY - cordDrag.y, -18, 126);
       cordDrag.dx = dx;
       cordDrag.dy = dy;
-      cordDrag.moved ||= Math.hypot(dx, dy) > 4;
-      const angle = clamp(Math.atan2(dx, 148 + Math.max(0, dy)) * 180 / Math.PI, -34, 34);
-      setCordPose(angle, Math.max(0, dy));
+      cordDrag.moved ||= Math.hypot(event.clientX - cordDrag.x, event.clientY - cordDrag.y) > 4;
+      setCordPose(dx, Math.max(0, cordDrag.basePull + dy));
       if (cordDrag.moved) event.preventDefault();
     });
     const releaseCord = (event, cancelled = false) => {
@@ -366,21 +388,17 @@
       try { if (themeButton.hasPointerCapture(event.pointerId)) themeButton.releasePointerCapture(event.pointerId); } catch {}
       if (drag.moved) {
         ignoreCordClickUntil = performance.now() + 300;
-        const angle = clamp(Math.atan2(drag.dx, 148 + Math.max(0, drag.dy)) * 180 / Math.PI, -34, 34);
-        animateCordHome(angle, Math.max(0, drag.dy));
+        animateCordHome(drag.dx, Math.max(0, drag.basePull + drag.dy));
         if (!cancelled && drag.dy > 24) window.setTimeout(toggleTheme, reduceCordMotion ? 0 : 120);
       } else if (cancelled) {
-        animateCordHome(hoverAngle);
+        animateCordHome(cordX, cordPull);
       }
     };
     themeButton.addEventListener('pointerup', event => releaseCord(event));
     themeButton.addEventListener('pointercancel', event => releaseCord(event, true));
-    themeButton.addEventListener('pointerleave', () => {
-      if (!cordDrag) animateCordHome(hoverAngle);
-    });
     themeButton.addEventListener('click', () => {
       if (performance.now() < ignoreCordClickUntil) return;
-      animateCordHome(7, 15);
+      animateCordHome(4, 15);
       window.setTimeout(toggleTheme, reduceCordMotion ? 0 : 120);
     });
 
