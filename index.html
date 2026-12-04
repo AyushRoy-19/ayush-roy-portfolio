@@ -240,8 +240,6 @@
     let ignoreCordClickUntil = 0;
     let cordX = 0;
     let cordPull = 0;
-    let pointerNearCord = false;
-    let cordReturning = false;
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const setCordPose = (x, pull = 0) => {
       cordX = clamp(x, -78, 78);
@@ -252,52 +250,28 @@
       themeButton.style.setProperty('--weight-x', `${cordX}px`);
       themeButton.style.setProperty('--cord-angle', `${clamp(Math.atan2(cordX, 215 + cordPull) * 180 / Math.PI, -19, 19)}deg`);
     };
+    setCordPose(0, 0);
     const animateCordHome = (x, pull = 0) => {
       cancelAnimationFrame(cordFrame);
-      if (reduceCordMotion) { cordReturning = false; setCordPose(0); return; }
-      cordReturning = true;
       const start = performance.now();
-      const duration = 1550;
+      const duration = 2200;
       const swing = now => {
         const progress = Math.min(1, (now - start) / duration);
-        const decay = Math.exp(-3.4 * progress);
-        const wave = Math.cos(progress * Math.PI * 4);
-        const stretch = pull * decay * (1 + .08 * Math.sin(progress * Math.PI * 4));
+        const decay = Math.exp(-2.35 * progress);
+        const wave = Math.cos(progress * Math.PI * 5);
+        const stretch = pull * Math.exp(-4.2 * progress) * (1 + .05 * Math.sin(progress * Math.PI * 5));
         setCordPose(x * decay * wave, stretch);
         if (progress < 1) cordFrame = requestAnimationFrame(swing);
-        else { setCordPose(0); cordFrame = 0; cordReturning = false; }
+        else { setCordPose(0); cordFrame = 0; }
       };
       cordFrame = requestAnimationFrame(swing);
     };
     const toggleTheme = () => applyTheme(!document.body.classList.contains('dark-theme'));
 
-    window.addEventListener('pointermove', event => {
-      if (cordDrag || event.pointerType !== 'mouse') return;
-      const bounds = themeButton.getBoundingClientRect();
-      const anchorX = bounds.right - 21;
-      const weightY = bounds.bottom - 15 + cordPull;
-      const fraction = clamp((event.clientY - bounds.top) / Math.max(1, weightY - bounds.top), 0, 1);
-      const lineX = anchorX + cordX * fraction;
-      const lineY = clamp(event.clientY, bounds.top, weightY);
-      const distance = Math.hypot(event.clientX - lineX, event.clientY - lineY);
-      if (distance < 96) {
-        if (cordReturning) { cancelAnimationFrame(cordFrame); cordFrame = 0; cordReturning = false; }
-        pointerNearCord = true;
-        const x = clamp((event.clientX - anchorX) / Math.max(fraction, .35), -78, 78);
-        const pull = clamp(event.clientY - (bounds.bottom - 15), 0, 72);
-        setCordPose(x, pull);
-      } else if (pointerNearCord) {
-        pointerNearCord = false;
-        animateCordHome(cordX, cordPull);
-      }
-    }, { passive: true });
-
     themeButton.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       cancelAnimationFrame(cordFrame);
       cordFrame = 0;
-      cordReturning = false;
-      pointerNearCord = false;
       cordDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, baseX: cordX, basePull: cordPull, dx: cordX, dy: 0, moved: false };
       themeButton.classList.add('is-dragging');
       try { themeButton.setPointerCapture(event.pointerId); } catch {}
@@ -330,7 +304,7 @@
     themeButton.addEventListener('pointercancel', event => releaseCord(event, true));
     themeButton.addEventListener('click', () => {
       if (performance.now() < ignoreCordClickUntil) return;
-      animateCordHome(4, 15);
+      animateCordHome(46, 76);
       window.setTimeout(toggleTheme, reduceCordMotion ? 0 : 120);
     });
 
