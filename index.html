@@ -32,9 +32,9 @@
     </nav>
     <div class="header-tools">
       <span class="local-time"><span class="time-label">Kolkata</span><b id="local-clock">--:--</b><span class="time-date" id="local-date">--</span></span>
-      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><span class="theme-icon" aria-hidden="true">◐</span></button>
     </div>
   </header>
+  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><i class="cord-thread"></i><i class="cord-weight"></i></span><span class="sr-only">Toggle dark and light themes</span></button>
 
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -262,11 +262,19 @@
     storyEntries.forEach(entry => storyObserver.observe(entry));
 
     const themeButton = document.querySelector('.theme-toggle');
-    themeButton.addEventListener('click', () => {
-      const dark = document.body.classList.toggle('dark-theme');
+    const applyTheme = dark => {
+      document.body.classList.toggle('dark-theme', dark);
       themeButton.setAttribute('aria-pressed', String(dark));
-      themeButton.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      themeButton.setAttribute('aria-label', dark ? 'Pull the cord to switch to light theme' : 'Pull the cord to switch to dark theme');
       document.querySelector('meta[name="theme-color"]').content = dark ? '#1d2027' : '#f1efe9';
+      try { localStorage.setItem('ayush-theme', dark ? 'dark' : 'light'); } catch {}
+    };
+    try { if (localStorage.getItem('ayush-theme') === 'dark') applyTheme(true); } catch {}
+    themeButton.addEventListener('click', () => {
+      themeButton.classList.add('is-pulled');
+      window.setTimeout(() => themeButton.classList.remove('is-pulled'), 380);
+      const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 125;
+      window.setTimeout(() => applyTheme(!document.body.classList.contains('dark-theme')), delay);
     });
 
     const timeFormatter = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
