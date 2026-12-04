@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1efe9">
+  <meta name="theme-color" content="#101216">
   <meta name="description" content="Ayush Roy — Computer Science and AI/ML student at RCCIIT. A personal portfolio of learning, projects, campus roles and experiences.">
   <title>Ayush Roy — Student, builder, curious by nature</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="refresh.css">
 </head>
-<body>
+<body class="dark-theme">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Opening Ayush Roy’s portfolio">
     <div class="loader-monogram" aria-hidden="true">AR</div>
@@ -34,7 +34,7 @@
       <span class="local-time"><span class="time-label">Kolkata</span><b id="local-clock">--:--</b><span class="time-date" id="local-date">--</span></span>
     </div>
   </header>
-  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Pull the cord to switch to dark theme"><span class="pull-cord" aria-hidden="true"><svg class="cord-thread" viewBox="0 0 42 215" preserveAspectRatio="none"><path class="cord-shadow" data-cord-path></path><path class="cord-yarn" data-cord-path></path><path class="cord-fiber" data-cord-path></path></svg><i class="cord-weight"></i></span><span class="cord-grab-area" aria-hidden="true"></span><span class="sr-only">Toggle dark and light themes</span></button>
+  <button class="theme-toggle" type="button" aria-pressed="true" aria-label="Pull the cord to switch to light theme"><span class="pull-cord" aria-hidden="true"><svg class="cord-thread" viewBox="0 0 42 215" preserveAspectRatio="none"><path class="cord-shadow" data-cord-path></path><path class="cord-yarn" data-cord-path></path><path class="cord-fiber" data-cord-path></path></svg><i class="cord-weight"></i></span><span class="cord-grab-area" aria-hidden="true"></span><span class="sr-only">Toggle dark and light themes</span></button>
 
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -134,12 +134,10 @@
         </div>
         <div class="project-list">
           <a class="project-row" href="https://sakhicycle.ayushroy.workers.dev/app" target="_blank" rel="noopener noreferrer">
-            <div class="project-visual sakhi-visual" aria-hidden="true"><div class="sakhi-window"><span class="sakhi-brand">SakhiCycle</span><span class="sakhi-orbit"></span><span class="sakhi-caption">Know your cycle.<br>Know yourself.</span><span class="sakhi-cta">Explore the app ↗</span></div></div>
             <div class="project-info"><span class="project-meta">WEB APP · PERSONAL PROJECT</span><h3>SakhiCycle</h3><p>A period education and cycle tracking app designed to make information easier to understand and access.</p><span class="project-open">Visit the project <b aria-hidden="true">↗</b></span></div>
             <span class="project-number">01</span>
           </a>
           <a class="project-row project-row-portfolio" href="https://ayush-roy-1901.vercel.app/" target="_blank" rel="noopener noreferrer">
-            <div class="project-visual portfolio-visual" aria-hidden="true"><span class="portfolio-mark">AR</span><span class="portfolio-line">Learning<br>then building.</span><span class="portfolio-dot"></span></div>
             <div class="project-info"><span class="project-meta">PERSONAL WEBSITE</span><h3>This portfolio</h3><p>A home for the things I’m learning, the work I’m part of, and what I hope to explore next.</p><span class="project-open">You’re here <b aria-hidden="true">↗</b></span></div>
             <span class="project-number">02</span>
           </a>
@@ -297,10 +295,10 @@
       document.body.classList.toggle('dark-theme', dark);
       themeButton.setAttribute('aria-pressed', String(dark));
       themeButton.setAttribute('aria-label', dark ? 'Pull the cord to switch to light theme' : 'Pull the cord to switch to dark theme');
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#1d2027' : '#f1efe9';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#101216' : '#f1efe9';
       try { localStorage.setItem('ayush-theme', dark ? 'dark' : 'light'); } catch {}
     };
-    try { if (localStorage.getItem('ayush-theme') === 'dark') applyTheme(true); } catch {}
+    try { applyTheme(localStorage.getItem('ayush-theme') !== 'light'); } catch { applyTheme(true); }
     const cord = themeButton.querySelector('.pull-cord');
     const cordPaths = [...cord.querySelectorAll('[data-cord-path]')];
     const reduceCordMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
