@@ -179,8 +179,10 @@ section { padding: clamp(82px, 10vw, 140px) 0; }
 .closing-verse p { color: var(--ink); font: 400 clamp(20px,2.6vw,30px)/1.8 var(--serif); }
 .closing-verse strong { font-weight: 400; }
 .closing-verse .verse-line, .closing-verse strong { color: var(--ink) !important; }
-footer { padding: 24px 32px; background: var(--ink); color: #c8cbd2; font-size: 10px; letter-spacing: .02em; }
+footer { padding: 24px 32px; border-top: 1px solid rgba(255,255,255,.12); background: var(--ink); color: #c8cbd2; font-size: 10px; letter-spacing: .02em; }
 .footer-inner a { color: #dce3ff; transition: color .2s; }
+.footer-inner .footer-hire { padding: 9px 13px; border: 1px solid rgba(255,255,255,.52); background: transparent !important; box-shadow: none !important; color: white !important; font: 500 10px/1.4 var(--sans) !important; letter-spacing: .03em !important; text-transform: none !important; }
+.footer-inner .footer-hire:hover { border-color: #c5d0ff; background: #c5d0ff !important; color: var(--ink) !important; }
 
 .page-loader { background: var(--paper); color: var(--ink); }
 .page-loader-content { gap: 12px; }
